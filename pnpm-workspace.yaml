@@ -1,0 +1,5 @@
+allowBuilds:
+  '@whiskeysockets/baileys': true
+  protobufjs: true
+minimumReleaseAgeExclude:
+  - '@whiskeysockets/baileys@7.0.1'

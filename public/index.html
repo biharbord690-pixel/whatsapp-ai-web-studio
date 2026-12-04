@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp AI Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Optional Admin Password Overlay -->
+  <div id="authOverlay" class="modal hidden">
+    <div class="modal-card small">
+      <h2>🔒 Dashboard Locked</h2>
+      <p class="muted">Enter your <code>ADMIN_PASSWORD</code> to open WhatsApp AI Studio.</p>
+      <input id="adminPasswordInput" type="password" placeholder="Enter password..." />
+      <div id="authError" class="error-text hidden"></div>
+      <button id="authSubmitBtn" class="btn primary full">Unlock</button>
+    </div>
+  </div>
+
+  <!-- Main WhatsApp Web Shell -->
+  <div id="appShell" class="app-shell">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <header class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-avatar">WA</div>
+          <div>
+            <div class="brand-title">WhatsApp AI Studio</div>
+            <div id="connectionBadge" class="status-pill disconnected">Disconnected</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="openPairBtn" class="icon-btn" title="Link WhatsApp (8-Digit Code)">🔗</button>
+          <button id="openSettingsBtn" class="icon-btn" title="AI & API Settings">⚙️</button>
+          <button id="logoutBtn" class="icon-btn danger hidden" title="Logout WhatsApp">⏻</button>
+        </div>
+      </header>
+
+      <div class="sidebar-controls">
+        <input id="chatSearch" type="search" placeholder="Search contact or number..." />
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="ai">🤖 AI Replied</button>
+          <button class="filter-tab" data-filter="unread">Unread</button>
+        </div>
+      </div>
+
+      <div id="chatList" class="chat-list">
+        <div class="empty-sidebar">
+          <p>No chats yet.</p>
+          <p class="muted">Link WhatsApp using the 🔗 button above, then send or receive a message.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Chat Panel -->
+    <main id="chatPane" class="chat-pane">
+      <div id="welcomeView" class="welcome-view">
+        <div class="welcome-card">
+          <div class="welcome-icon">💬</div>
+          <h1>WhatsApp AI Multi-Agent</h1>
+          <p class="muted">
+            Link your WhatsApp with an 8-digit code, view every contact's DP &amp; live chats, and let Gemini + free image/video AI agents reply automatically.
+          </p>
+          <div class="welcome-actions">
+            <button id="welcomePairBtn" class="btn primary">🔗 Connect WhatsApp (8-Digit Code)</button>
+            <button id="welcomeSettingsBtn" class="btn secondary">⚙️ Configure Gemini Key</button>
+          </div>
+          <div id="envWarnings" class="warning-box hidden"></div>
+        </div>
+      </div>
+
+      <div id="activeChatView" class="active-chat-view hidden">
+        <header class="chat-header">
+          <div class="chat-header-left">
+            <button id="mobileBackBtn" class="icon-btn mobile-only" title="Back">←</button>
+            <div id="activeAvatar" class="avatar">?</div>
+            <div class="chat-header-meta">
+              <div id="activeName" class="chat-title">Contact</div>
+              <div id="activeSubtitle" class="chat-subtitle">+0000000000</div>
+            </div>
+          </div>
+          <div class="chat-header-right">
+            <label class="toggle-label" title="Toggle AI auto-reply for this chat">
+              <input id="chatAiToggle" type="checkbox" checked />
+              <span>🤖 AI Auto</span>
+            </label>
+            <button id="resetMemoryBtn" class="btn small secondary" title="Clear AI memory for this chat">🧹 Reset</button>
+          </div>
+        </header>
+
+        <div id="messagesContainer" class="messages-container"></div>
+
+        <div id="aiStatusBanner" class="ai-status-banner hidden"></div>
+
+        <footer class="composer">
+          <div class="composer-modes">
+            <button type="button" class="mode-chip active" data-mode="manual">📤 Send Manual</button>
+            <button type="button" class="mode-chip" data-mode="ai">🤖 Ask AI &amp; Send</button>
+            <button type="button" class="mode-chip" data-mode="image">🎨 Free AI Image</button>
+            <button type="button" class="mode-chip" data-mode="video">🎬 Free AI Video</button>
+          </div>
+          <form id="composerForm" class="composer-form">
+            <input
+              id="messageInput"
+              type="text"
+              placeholder="Type a WhatsApp message..."
+              autocomplete="off"
+            />
+            <button type="submit" id="sendBtn" class="btn primary">Send</button>
+          </form>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- 8-Digit Pairing Modal -->
+  <div id="pairModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🔗 Link WhatsApp (8-Digit Code)</h2>
+        <button id="closePairBtn" class="icon-btn">✕</button>
+      </div>
+      <p class="muted">Enter your WhatsApp number with country code (digits only, e.g. <code>919876543210</code>).</p>
+      <div class="input-row">
+        <input id="pairPhoneInput" type="tel" placeholder="919876543210" />
+        <button id="generateCodeBtn" class="btn primary">Generate Code</button>
+      </div>
+      <div id="pairError" class="error-text hidden"></div>
+      <div id="pairingResult" class="pairing-box hidden">
+        <div class="muted">Your 8-Digit Pairing Code</div>
+        <div id="pairingCodeDisplay" class="pairing-code">---- ----</div>
+        <button id="copyCodeBtn" class="btn small secondary">📋 Copy Code</button>
+        <ol class="steps-list">
+          <li>Phone mein <strong>WhatsApp</strong> kholein</li>
+          <li><strong>Settings → Linked Devices → Link a Device</strong></li>
+          <li>Neeche <strong>"Link with phone number instead"</strong> par tap karein</li>
+          <li>Ye 8-digit code enter karein</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>⚙️ AI &amp; Bot Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn">✕</button>
+      </div>
+      <form id="settingsForm" class="settings-form">
+        <label>
+          <span>Gemini API Key (Free at Google AI Studio)</span>
+          <input id="setGeminiKey" type="text" placeholder="AQ... or AIza..." />
+        </label>
+        <label>
+          <span>Gemini Model</span>
+          <input id="setGeminiModel" type="text" placeholder="gemini-3.5-flash-lite" />
+        </label>
+        <label>
+          <span>Pollinations API Key (Optional — removes 45s wait)</span>
+          <input id="setPollinationsKey" type="text" placeholder="Leave blank for free tier" />
+        </label>
+        <div class="checkbox-grid">
+          <label class="checkbox-item">
+            <input id="setAiAuto" type="checkbox" />
+            <span>Global AI Auto-Reply</span>
+          </label>
+          <label class="checkbox-item">
+            <input id="setSelfMsgs" type="checkbox" />
+            <span>Reply to "Message Yourself"</span>
+          </label>
+          <label class="checkbox-item">
+            <input id="setGroups" type="checkbox" />
+            <span>Reply in Groups</span>
+          </label>
+        </div>
+        <label>
+          <span>AI System Instructions</span>
+          <textarea id="setSystemPrompt" rows="4"></textarea>
+        </label>
+        <div id="settingsMsg" class="success-text hidden"></div>
+        <button type="submit" class="btn primary full">Save Settings</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

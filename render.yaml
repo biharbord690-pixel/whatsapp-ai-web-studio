@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: whatsapp-ai-web-studio
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: AI_AUTO_REPLY
+        value: "true"
+      - key: ALLOW_SELF_MESSAGES
+        value: "true"
+      - key: ALLOW_GROUPS
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: POLLINATIONS_API_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
